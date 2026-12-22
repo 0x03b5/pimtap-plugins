@@ -1,0 +1,179 @@
+import AppKit
+import UniformTypeIdentifiers
+
+@MainActor
+enum Style {
+    static let blue = NSColor.controlAccentColor
+    static let selected = NSColor.selectedContentBackgroundColor
+    static let selectedText = NSColor.alternateSelectedControlTextColor
+    static let muted = NSColor.secondaryLabelColor
+    // Applying alpha eagerly resolves the semantic color in the first window's appearance.
+    static let toolLabel = NSColor(name: nil) { _ in NSColor.labelColor.withAlphaComponent(0.8) }
+    static let line = NSColor.separatorColor
+    static let soft = NSColor(name: nil) { _ in NSColor.labelColor.withAlphaComponent(0.055) }
+    static let tint = NSColor(name: nil) { _ in NSColor.controlAccentColor.withAlphaComponent(0.13) }
+    static let panelRadius: CGFloat = 19
+    static let selectionRadius: CGFloat = 10
+    static let headingHeight: CGFloat = 74
+    static let footerHeight: CGFloat = 78
+    static let rowHeight: CGFloat = 60
+    static let fullSize = NSSize(width: 854, height: headingHeight + 38 + 6 * rowHeight + footerHeight)
+
+    static func icon(_ name: String, size: CGFloat = 15, weight: NSFont.Weight = .medium,
+                     fallback: String = "questionmark.circle") -> NSImage? {
+        let image = NSImage(systemSymbolName: name, accessibilityDescription: nil)
+            ?? NSImage(systemSymbolName: fallback, accessibilityDescription: nil)
+        return image?.withSymbolConfiguration(.init(pointSize: size, weight: weight)) ?? image
+    }
+
+    static func menuIcon(in bundle: Bundle = .main) -> NSImage? {
+        guard let url = bundle.url(forResource: "PimTapMark", withExtension: "svg"),
+              let image = NSImage(contentsOf: url), image.isValid else { return nil }
+        image.isTemplate = true
+        return image
+    }
+
+    static func label(_ value: String = "", size: CGFloat = 13, weight: NSFont.Weight = .regular,
+                      color: NSColor = .labelColor, truncate: NSLineBreakMode = .byTruncatingTail) -> NSTextField {
+        let field = NSTextField(labelWithString: value)
+        field.font = .systemFont(ofSize: size, weight: weight)
+        field.textColor = color
+        field.lineBreakMode = truncate
+        field.maximumNumberOfLines = 1
+        field.cell?.usesSingleLineMode = true
+        return field
+    }
+
+    static func paragraph(_ value: String = "", size: CGFloat = 13, weight: NSFont.Weight = .regular,
+                          color: NSColor = .secondaryLabelColor) -> NSTextField {
+        let field = NSTextField(wrappingLabelWithString: value)
+        field.textColor = color
+        field.font = .systemFont(ofSize: size, weight: weight)
+        field.lineBreakMode = .byCharWrapping
+        return field
+    }
+}
+
+class Canvas: NSView {
+    override var isFlipped: Bool { true }
+    var fill: NSColor? { didSet { needsDisplay = true } }
+    var radius: CGFloat = 0
+    override func draw(_ dirtyRect: NSRect) {
+        if let fill {
+            fill.setFill()
+            NSBezierPath(roundedRect: bounds, xRadius: radius, yRadius: radius).fill()
+        }
+    }
+}
+
+final class Line: Canvas {
+    init() { super.init(frame: .zero); fill = Style.line }
+    required init?(coder: NSCoder) { fatalError() }
+}
+
+class Button: NSButton {
+    var handler: (() -> Void)?
+    var useTint = false { didSet { updateStyle() } }
+    var soft = false { didSet { updateStyle() } }
+    private(set) var hover = false { didSet { updateStyle() } }
+    private var tracking: NSTrackingArea?
+    var plainColor: NSColor = .secondaryLabelColor { didSet { updateStyle() } }
+    var currentlySelected = false { didSet { updateStyle() } }
+    var prominent = false { didSet { needsDisplay = true } }
+    var keyHint = "" { didSet { needsDisplay = true } }
+
+    init(_ text: String = "", icon: String? = nil, hint: String? = nil, size: CGFloat = 15, handler: (() -> Void)? = nil) {
+        super.init(frame: .zero)
+        self.handler = handler
+        title = text
+        font = .systemFont(ofSize: 13, weight: .medium)
+        isBordered = false
+        bezelStyle = .regularSquare
+        setButtonType(.momentaryChange)
+        focusRingType = .exterior
+        if let icon {
+            image = Style.icon(icon, size: size)
+            imagePosition = text.isEmpty ? .imageOnly : .imageLeading
+            imageHugsTitle = true
+        }
+        lineBreakMode = .byTruncatingMiddle
+        target = self
+        action = #selector(clicked)
+        toolTip = hint
+        setAccessibilityLabel(hint ?? text)
+        updateStyle()
+    }
+    required init?(coder: NSCoder) { fatalError() }
+    @objc private func clicked() { handler?() }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let tracking { removeTrackingArea(tracking) }
+        let area = NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self)
+        addTrackingArea(area)
+        tracking = area
+    }
+    override func mouseEntered(with event: NSEvent) { hover = true }
+    override func mouseExited(with event: NSEvent) { hover = false }
+    func updateStyle() {
+        contentTintColor = currentlySelected || useTint ? Style.blue : plainColor
+        needsDisplay = true
+    }
+    override func draw(_ dirtyRect: NSRect) {
+        let outline = NSBezierPath(roundedRect: bounds.insetBy(dx: 1, dy: 1), xRadius: Style.selectionRadius, yRadius: Style.selectionRadius)
+        if currentlySelected || hover || soft {
+            (prominent ? Style.selected : currentlySelected ? Style.tint : Style.soft).setFill()
+            outline.fill()
+        }
+        if currentlySelected && NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast {
+            NSColor.labelColor.setStroke()
+            outline.lineWidth = 2
+            outline.stroke()
+        }
+        guard imagePosition == .imageAbove, let image else { super.draw(dirtyRect); return }
+        let color: NSColor
+        if !isEnabled { color = .disabledControlTextColor }
+        else if prominent { color = Style.selectedText }
+        else if currentlySelected || useTint { color = Style.blue }
+        else { color = plainColor }
+        let symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 18, weight: .medium).applying(.init(paletteColors: [color]))
+        let symbol = image.withSymbolConfiguration(symbolConfiguration) ?? image
+        let text = NSAttributedString(string: title, attributes: [.font: font ?? NSFont.systemFont(ofSize: 13), .foregroundColor: color])
+        let iconSize = symbol.size
+        let labelSize = text.size()
+        let y = floor((bounds.height - iconSize.height - labelSize.height - 4) / 2)
+        let iconY = isFlipped ? y : bounds.height - y - iconSize.height
+        let textY = isFlipped ? bounds.height - y - labelSize.height : y
+        let hint = NSAttributedString(string: keyHint, attributes: [.font: NSFont.systemFont(ofSize: 12, weight: .medium), .foregroundColor: color])
+        let iconX = floor((bounds.width - iconSize.width - (keyHint.isEmpty ? 0 : hint.size().width + 5)) / 2)
+        let rect = NSRect(x: iconX, y: iconY, width: iconSize.width, height: iconSize.height)
+        symbol.draw(in: rect, from: .zero, operation: .sourceOver, fraction: isHighlighted ? 0.6 : 1, respectFlipped: true, hints: nil)
+        hint.draw(at: NSPoint(x: rect.maxX + 5, y: floor(rect.midY - hint.size().height / 2)))
+        text.draw(at: NSPoint(x: floor((bounds.width - labelSize.width) / 2), y: textY))
+    }
+}
+
+final class MenuItem: NSMenuItem {
+    let handler: () -> Void
+    @MainActor init(_ title: String, key: String = "", icon: String? = nil, checked: Bool = false,
+                    hint: String? = nil, action: @escaping () -> Void) {
+        self.handler = action
+        super.init(title: title, action: #selector(clicked), keyEquivalent: key)
+        target = self
+        if checked { state = .on }
+        // A launcher chord or search keyword is informational, never a new menu shortcut.
+        if let hint, !hint.isEmpty { badge = NSMenuItemBadge(string: hint) }
+        if let icon { image = Style.icon(icon, size: 13) }
+    }
+    @objc private func clicked() { handler() }
+    required init(coder: NSCoder) { fatalError() }
+}
+
+
+extension NSView {
+    func place(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat) {
+        let rect = NSRect(x: x.rounded(), y: y.rounded(), width: max(0, width.rounded()), height: max(0, height.rounded()))
+        if frame != rect { frame = rect }
+    }
+    func install(_ views: NSView...) { views.forEach { addSubview($0) } }
+}
