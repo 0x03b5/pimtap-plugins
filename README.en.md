@@ -2,19 +2,21 @@
 
 [简体中文](README.md) · **English**
 
-Download individual plugins for PimTap, inspect their source, or contribute your own. The first three releases run on Apple Silicon Macs with macOS 14 or later.
+Download individual plugins for PimTap, inspect their source, or contribute your own. These plugins run on Apple Silicon Macs with macOS 14 or later.
+
+Version 2 follows the host’s interface language, with Simplified Chinese as the default and English as an option. Existing v1 users can refresh the catalog and choose **Update** in **Installed**. [Version 1 source and packages](https://github.com/0x03b5/pimtap-plugins/tree/b3598aa9332104e9691f13db9b8005a966c3ec61).
 
 ## Install a plugin
 
-1. In a build of PimTap configured for this market, open **Plugin Center → Plugin Market** and select **Refresh**.
+1. Open **Plugin Center → Marketplace** and select **Refresh**. PimTap downloads only the signed catalog until you choose a plugin.
 2. Choose a plugin, review its permissions, and confirm installation. To install a package from the table below, choose **Import Plugin…** and select the downloaded file.
 3. Enable the plugin. Type its command in the launcher and press Return.
 
 | Download | Command | Data and permissions |
 | --- | --- | --- |
-| [AI Quick Chat v1](https://raw.githubusercontent.com/0x03b5/pimtap-plugins/main/arm64/org.pimtap.chat-1-arm64.pimtapplugin) | `ask` | Supply an HTTPS Chat Completions endpoint, model, and API key. Review each message before sending. Your provider may retain data or charge for requests. |
-| [JSON Formatter v1](https://raw.githubusercontent.com/0x03b5/pimtap-plugins/main/arm64/org.pimtap.json-1-arm64.pimtapplugin) | `json` | Validate, indent, or compact JSON locally. The sandbox blocks network access. |
-| [Currency Converter v1](https://raw.githubusercontent.com/0x03b5/pimtap-plugins/main/arm64/org.pimtap.currency-1-arm64.pimtapplugin) | `fx` | Fetch public rates from api.frankfurter.dev on request. Amounts stay on your Mac. Rates are for reference only. |
+| [AI Quick Chat v2](https://raw.githubusercontent.com/0x03b5/pimtap-plugins/main/arm64/org.pimtap.chat-2-arm64.pimtapplugin) | `ask` | Supply an HTTPS Chat Completions endpoint, model, and API key. Review each message before sending. Your provider may retain data or charge for requests. |
+| [JSON Formatter v2](https://raw.githubusercontent.com/0x03b5/pimtap-plugins/main/arm64/org.pimtap.json-2-arm64.pimtapplugin) | `json` | Validate, indent, or compact JSON locally. The sandbox blocks network access. |
+| [Currency Converter v2](https://raw.githubusercontent.com/0x03b5/pimtap-plugins/main/arm64/org.pimtap.currency-2-arm64.pimtapplugin) | `fx` | Fetch public rates from api.frankfurter.dev on request. Amounts stay on your Mac. Rates are for reference only. |
 
 ## Verification and updates
 
@@ -24,7 +26,7 @@ The PimTap maintainers sign the market releases. These builds use ad hoc macOS c
 
 ## Build and contribute
 
-On a Mac with Swift 6 command line tools, run `./scripts/plugins.sh`. The script writes packages to `build/PluginMarket/`. Local builds use a development key for testing with a development build of the host. Keep private keys out of Git.
+On a Mac with Swift 6 command line tools, run `./scripts/plugins.sh`. The script writes packages to `build/PluginMarket/`. Local builds use a development key. To test them, package the host with `PIMTAP_MARKET_URL=local ./scripts/package.sh` and place the test market beside the app. Keep private keys out of Git.
 
 Start with the [JSON example](Plugins/JSON) and the [panel SDK](Plugins/SDK). Submit a pull request with the source, manifest, test instructions, network destinations, and reasons for each permission. Increment the manifest version when changing an existing plugin. Maintainers review, sign, and publish approved releases.
 
