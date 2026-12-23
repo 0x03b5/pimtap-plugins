@@ -2,9 +2,9 @@
 
 **简体中文** · [English](README.en.md)
 
-这里提供 PimTap 的独立插件、签名目录和对应源码。首批插件支持 Apple Silicon，最低系统版本为 macOS 14。
+这里提供 PimTap 的独立插件、签名目录和对应源码。插件支持 Apple Silicon 和 Intel Mac，最低系统版本为 macOS 14。应用会自动选择匹配的架构。
 
-v2 跟随宿主界面语言，默认使用简体中文，也可切换到英文。已安装 v1 的用户可刷新目录，在「已安装」中点「更新」。[查看 v1 源码与安装包](https://github.com/0x03b5/pimtap-plugins/tree/b3598aa9332104e9691f13db9b8005a966c3ec61)。
+v2 跟随宿主界面语言，默认使用简体中文，也可切换到英文。已安装 Apple Silicon 版 v1 的用户可刷新目录，在「已安装」中点「更新」。[查看 v1 源码与安装包](https://github.com/0x03b5/pimtap-plugins/tree/b3598aa9332104e9691f13db9b8005a966c3ec61)。
 
 ## 安装插件
 
@@ -12,15 +12,15 @@ v2 跟随宿主界面语言，默认使用简体中文，也可切换到英文�
 2. 选择插件，核对权限后确认安装。也可以从下表下载单个插件包，点「导入插件…」并选择下载的文件。
 3. 启用插件，在主搜索框输入对应命令并按回车。
 
-| 插件 | 命令 | 数据与权限 |
-| --- | --- | --- |
-| [AI 快速对话 v2](https://raw.githubusercontent.com/0x03b5/pimtap-plugins/main/arm64/org.pimtap.chat-2-arm64.pimtapplugin) | `ask` | 自行填写 HTTPS Chat Completions 地址、模型和密钥。核对并确认后才发送至所选服务，服务可能保留内容或计费。 |
-| [JSON 格式化 v2](https://raw.githubusercontent.com/0x03b5/pimtap-plugins/main/arm64/org.pimtap.json-2-arm64.pimtapplugin) | `json` | 本机校验、缩进与压缩，未申请联网权限。 |
-| [全球汇率转换 v2](https://raw.githubusercontent.com/0x03b5/pimtap-plugins/main/arm64/org.pimtap.currency-2-arm64.pimtapplugin) | `fx` | 手动获取 api.frankfurter.dev 的公开汇率表，金额在本机换算。汇率仅供参考。 |
+| 插件 | 下载 | 命令 | 数据与权限 |
+| --- | --- | --- | --- |
+| AI 快速对话 v2 | [Apple Silicon](https://raw.githubusercontent.com/0x03b5/pimtap-plugins/main/arm64/org.pimtap.chat-2-arm64.pimtapplugin) · [Intel](https://raw.githubusercontent.com/0x03b5/pimtap-plugins/main/x86_64/org.pimtap.chat-2-x86_64.pimtapplugin) | `ask` | 自行填写 HTTPS Chat Completions 地址、模型和密钥。核对并确认后才发送至所选服务，服务可能保留内容或计费。 |
+| JSON 格式化 v2 | [Apple Silicon](https://raw.githubusercontent.com/0x03b5/pimtap-plugins/main/arm64/org.pimtap.json-2-arm64.pimtapplugin) · [Intel](https://raw.githubusercontent.com/0x03b5/pimtap-plugins/main/x86_64/org.pimtap.json-2-x86_64.pimtapplugin) | `json` | 本机校验、缩进与压缩，未申请联网权限。 |
+| 全球汇率转换 v2 | [Apple Silicon](https://raw.githubusercontent.com/0x03b5/pimtap-plugins/main/arm64/org.pimtap.currency-2-arm64.pimtapplugin) · [Intel](https://raw.githubusercontent.com/0x03b5/pimtap-plugins/main/x86_64/org.pimtap.currency-2-x86_64.pimtapplugin) | `fx` | 手动获取 api.frankfurter.dev 的公开汇率表，金额在本机换算。汇率仅供参考。 |
 
 ## 认证与更新
 
-[市场目录](arm64/catalog.json)和每个安装包都带有 Ed25519 签名。PimTap 使用应用内置的市场公钥核验签名、架构和内容摘要。每次启动前检查代码签名和沙盒权限。每个插件按需启动独立进程，关闭面板时退出。安装和更新后需要手动启用。
+[Apple Silicon 目录](arm64/catalog.json)、[Intel 目录](x86_64/catalog.json)和每个安装包都带有 Ed25519 签名。PimTap 使用应用内置的市场公钥核验签名、架构和内容摘要。每次启动前检查代码签名和沙盒权限。每个插件按需启动独立进程，关闭面板时退出。安装和更新后需要手动启用。
 
 本批程序使用 macOS 临时代码签名，尚未经过 Apple 公证。市场认证由 PimTap 维护者签发。遇到校验错误时请停止安装，并在 Issues 中报告插件名称、版本与系统版本。请勿提交密钥、个人路径或问答原文。
 
