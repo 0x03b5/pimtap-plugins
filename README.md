@@ -1,31 +1,31 @@
-# PimTap Plugin Market
+# PimTap 插件市场
 
-**English** · [简体中文](README.zh-CN.md)
+**简体中文** · [English](README.en.md)
 
-Download individual plugins for PimTap, inspect their source, or contribute your own. The first three releases run on Apple Silicon Macs with macOS 14 or later.
+这里提供 PimTap 的独立插件、签名目录和对应源码。首批插件支持 Apple Silicon，最低系统版本为 macOS 14。
 
-## Install a plugin
+## 安装插件
 
-1. In a build of PimTap configured for this market, open **Plugin Center → Plugin Market** and select **Refresh**.
-2. Choose a plugin, review its permissions, and confirm installation. To install a package from the table below, choose **Import Plugin…** and select the downloaded file.
-3. Enable the plugin. Type its command in the launcher and press Return.
+1. 在已接入此市场的 PimTap 中打开「插件中心 → 插件市场」，点「刷新」。
+2. 选择插件，核对权限后确认安装。也可以从下表下载单个插件包，点「导入插件…」并选择下载的文件。
+3. 启用插件，在主搜索框输入对应命令并按回车。
 
-| Download | Command | Data and permissions |
+| 插件 | 命令 | 数据与权限 |
 | --- | --- | --- |
-| [AI Quick Chat v1](https://raw.githubusercontent.com/0x03b5/pimtap-plugins/main/arm64/org.pimtap.chat-1-arm64.pimtapplugin) | `ask` | Supply an HTTPS Chat Completions endpoint, model, and API key. Review each message before sending. Your provider may retain data or charge for requests. |
-| [JSON Formatter v1](https://raw.githubusercontent.com/0x03b5/pimtap-plugins/main/arm64/org.pimtap.json-1-arm64.pimtapplugin) | `json` | Validate, indent, or compact JSON locally. The sandbox blocks network access. |
-| [Currency Converter v1](https://raw.githubusercontent.com/0x03b5/pimtap-plugins/main/arm64/org.pimtap.currency-1-arm64.pimtapplugin) | `fx` | Fetch public rates from api.frankfurter.dev on request. Amounts stay on your Mac. Rates are for reference only. |
+| [AI 快速对话 v1](https://raw.githubusercontent.com/0x03b5/pimtap-plugins/main/arm64/org.pimtap.chat-1-arm64.pimtapplugin) | `ask` | 自行填写 HTTPS Chat Completions 地址、模型和密钥。核对并确认后才发送至所选服务，服务可能保留内容或计费。 |
+| [JSON 格式化 v1](https://raw.githubusercontent.com/0x03b5/pimtap-plugins/main/arm64/org.pimtap.json-1-arm64.pimtapplugin) | `json` | 本机校验、缩进与压缩，未申请联网权限。 |
+| [全球汇率转换 v1](https://raw.githubusercontent.com/0x03b5/pimtap-plugins/main/arm64/org.pimtap.currency-1-arm64.pimtapplugin) | `fx` | 手动获取 api.frankfurter.dev 的公开汇率表，金额在本机换算。汇率仅供参考。 |
 
-## Verification and updates
+## 认证与更新
 
-PimTap verifies the Ed25519 signatures on the [catalog](arm64/catalog.json) and each package using the market public key built into the app. It checks the architecture and content digest, then verifies the macOS code signature and sandbox entitlements before each launch. Each plugin runs in its own process and exits when you close its panel. Enable it again after installing an update.
+[市场目录](arm64/catalog.json)和每个安装包都带有 Ed25519 签名。PimTap 使用应用内置的市场公钥核验签名、架构和内容摘要。每次启动前检查代码签名和沙盒权限。每个插件按需启动独立进程，关闭面板时退出。安装和更新后需要手动启用。
 
-The PimTap maintainers sign the market releases. These builds use ad hoc macOS code signatures and have not been notarized by Apple. If verification fails, stop the installation and report the plugin name, version, and macOS version in Issues. Keep keys, personal paths, and chat content out of reports.
+本批程序使用 macOS 临时代码签名，尚未经过 Apple 公证。市场认证由 PimTap 维护者签发。遇到校验错误时请停止安装，并在 Issues 中报告插件名称、版本与系统版本。请勿提交密钥、个人路径或问答原文。
 
-## Build and contribute
+## 构建与贡献
 
-On a Mac with Swift 6 command line tools, run `./scripts/plugins.sh`. The script writes packages to `build/PluginMarket/`. Local builds use a development key for testing with a development build of the host. Keep private keys out of Git.
+在装有 Swift 6 命令行工具的 Mac 上运行 `./scripts/plugins.sh`，产物位于 `build/PluginMarket/`。自行构建的插件使用本机开发密钥，供开发版宿主测试。请勿将私钥提交到仓库。
 
-Start with the [JSON example](Plugins/JSON) and the [panel SDK](Plugins/SDK). Submit a pull request with the source, manifest, test instructions, network destinations, and reasons for each permission. Increment the manifest version when changing an existing plugin. Maintainers review, sign, and publish approved releases.
+新插件可参考 [JSON 示例](Plugins/JSON) 和 [面板 SDK](Plugins/SDK)。请通过 Pull Request 提交源码、清单、测试步骤、联网目标及权限说明。维护者审核后统一签名并发布。已有插件修改内容时请递增清单中的版本号。
 
-The plugins and their corresponding source are available under the [GNU General Public License, version 3](LICENSE) (GPL-3.0-only).
+本仓库的插件及对应源码按 [GNU GPL 第 3 版](LICENSE)（GPL-3.0-only）分发。
