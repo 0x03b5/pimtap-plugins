@@ -30,10 +30,11 @@ for name in $plugins; do
     if (( $# == 1 )) && [[ $name != "$1" ]]; then continue; fi
     manifest="Plugins/$name/manifest.json"
     id=$(plutil -extract id raw "$manifest")
-    title=$(plutil -extract title raw "$manifest")
     plutil -create xml1 "$stage/$name.plist"
     plutil -insert CFBundleIdentifier -string "$id" "$stage/$name.plist"
-    plutil -insert CFBundleName -string "$title" "$stage/$name.plist"
+    plutil -insert CFBundleName -string "PimTap $name" "$stage/$name.plist"
+    plutil -insert CFBundleDevelopmentRegion -string zh-Hans "$stage/$name.plist"
+    plutil -insert CFBundleLocalizations -json '["zh-Hans", "en"]' "$stage/$name.plist"
     plutil -insert CFBundleExecutable -string Plugin "$stage/$name.plist"
     entitlements="$stage/$name.entitlements"
     plutil -create xml1 "$entitlements"
@@ -41,8 +42,10 @@ for name in $plugins; do
     if [[ $(plutil -extract network raw "$manifest") == true ]]; then
         plutil -insert 'com\.apple\.security\.network\.client' -bool YES "$entitlements"
     fi
-    swiftc $flags -D PIMTAP_PLUGIN Plugins/SDK/*.swift Plugins/"$name"/*.swift "Plugins/Logic/$name.swift" \
-        $kit/UI/{Panel,Controls,Dialogs,SettingsControls}.swift $kit/Plugins/PluginHTTP.swift \
+    sources=(Plugins/SDK/*.swift Plugins/"$name"/*.swift "Plugins/Logic/$name.swift"
+        $kit/UI/{Panel,Controls,Dialogs,SettingsControls}.swift $kit/Plugins/PluginHTTP.swift)
+    swift scripts/embed-localization.swift $sources > "$stage/EmbeddedStrings.swift"
+    swiftc $flags -D PIMTAP_PLUGIN $sources Sources/PimTapLocalization/Localization.swift "$stage/EmbeddedStrings.swift" \
         -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$stage/$name.plist" -o "$stage/$name"
     codesign --force --sign - --identifier "$id" --options runtime --entitlements "$entitlements" "$stage/$name"
     codesign --verify --strict "$stage/$name"

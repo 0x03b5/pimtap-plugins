@@ -3,12 +3,13 @@ import AppKit
 final class MainPanel: PluginPanel {
     init() {
         super.init(height: 490)
-        label("JSON 文本", y: 17)
-        let text = editor("JSON 文本", y: 49, height: 377)
+        title = L.text("plugin.json.title")
+        label(L.text("mainPanel.jsonText"), y: 17)
+        let text = editor(L.text("mainPanel.jsonText"), y: 49, height: 377)
         text.font = .monospacedSystemFont(ofSize: 13, weight: .regular)
         initialFirstResponder = text
         let status = self.status
-        status.stringValue = "仅本机处理 · 最多 512 KB"
+        status.stringValue = L.text("mainPanel.localOnlyUpTo512")
         status.place(20, 448, 246, 23)
         func format(_ pretty: Bool) {
             do {
@@ -16,13 +17,13 @@ final class MainPanel: PluginPanel {
                 let range = NSRange(location: 0, length: (text.string as NSString).length)
                 text.insertText(result, replacementRange: range)
                 text.scrollRangeToVisible(NSRange(location: 0, length: 0))
-                status.stringValue = pretty ? "已格式化" : "已压缩"
-            } catch JSONFormat.Problem.tooLarge { status.stringValue = "内容过大，请缩短后重试。" }
-            catch { status.stringValue = "JSON 格式无效，已保留原文。" }
+                status.stringValue = pretty ? L.text("mainPanel.formatted") : L.text("mainPanel.minified")
+            } catch JSONFormat.Problem.tooLarge { status.stringValue = L.text("mainPanel.tooLargeShortenAndRetry") }
+            catch { status.stringValue = L.text("mainPanel.invalidJsonOriginalKept") }
         }
-        button("复制", x: 278, width: 80) { [weak self] in self?.copy(text.string) }
-        button("压缩", x: 366, width: 80) { format(false) }
-        button("格式化  ⌘↩", x: 454, width: 130, primary: true) { format(true) }
+        button(L.text("pimTapDelegate.copy"), x: 278, width: 80) { [weak self] in self?.copy(text.string) }
+        button(L.text("mainPanel.minify"), x: 366, width: 80) { format(false) }
+        button(L.text("mainPanel.format"), x: 454, width: 130, primary: true) { format(true) }
         submit = { format(true) }
     }
 }

@@ -11,6 +11,6 @@
   ],
   "detail": "手动从 api.frankfurter.dev 更新汇率，金额留在本机。",
   "author": "PimTap",
-  "version": 1,
+  "version": 2,
   "network": true
 }

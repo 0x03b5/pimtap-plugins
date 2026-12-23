@@ -14,9 +14,9 @@ final class PluginMain: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         let menu = NSMenu()
         let edit = NSMenuItem()
-        let actions = NSMenu(title: "编辑")
-        for (title, action, key) in [("剪切", #selector(NSText.cut(_:)), "x"), ("复制", #selector(NSText.copy(_:)), "c"),
-                                     ("粘贴", #selector(NSText.paste(_:)), "v"), ("全选", #selector(NSText.selectAll(_:)), "a")] {
+        let actions = NSMenu(title: L.text("pimTapDelegate.edit"))
+        for (title, action, key) in [(L.text("pimTapDelegate.cut"), #selector(NSText.cut(_:)), "x"), (L.text("pimTapDelegate.copy"), #selector(NSText.copy(_:)), "c"),
+                                     (L.text("pimTapDelegate.paste"), #selector(NSText.paste(_:)), "v"), (L.text("pimTapDelegate.selectAll"), #selector(NSText.selectAll(_:)), "a")] {
             actions.addItem(withTitle: title, action: action, keyEquivalent: key)
         }
         edit.submenu = actions

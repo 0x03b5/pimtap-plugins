@@ -33,7 +33,26 @@ enum PluginError: String, Error, LocalizedError {
     case revoked = "该版本已被市场撤回。"
     case storage = "无法保存插件，请检查本机目录权限与剩余空间。"
     case missing = "找不到插件包。请刷新市场，或手动导入已认证的包。"
-    var errorDescription: String? { rawValue }
+
+    #if SWIFT_PACKAGE
+    var displayName: String {
+        switch self {
+        case .unavailable: L.text("pluginFormat.noMarketplacePublicKeyUse")
+        case .untrusted: L.text("pluginFormat.invalidSignatureDownloadAgainFrom")
+        case .malformed: L.text("pluginFormat.invalidOrOversizedPluginPackage")
+        case .incompatible: L.text("pluginFormat.thisPluginRequiresADifferent")
+        case .damaged: L.text("pluginFormat.pluginContentsDonTMatch")
+        case .conflict: L.text("pluginFormat.pluginIdPublisherOrCommand")
+        case .stale: L.text("pluginFormat.sameOrNewerVersionAlready")
+        case .revoked: L.text("pluginFormat.theMarketplaceWithdrewThisVersion")
+        case .storage: L.text("pluginFormat.canTSaveThePlugin")
+        case .missing: L.text("pluginFormat.pluginPackageMissingRefreshThe")
+        }
+    }
+    #else
+    var displayName: String { rawValue }
+    #endif
+    var errorDescription: String? { displayName }
 }
 
 struct PluginRelease: Codable, Hashable, Sendable {

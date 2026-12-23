@@ -9,6 +9,6 @@
   ],
   "detail": "在本机校验、缩进或压缩 JSON，不联网。",
   "author": "PimTap",
-  "version": 1,
+  "version": 2,
   "network": false
 }

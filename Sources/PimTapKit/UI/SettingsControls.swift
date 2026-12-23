@@ -44,6 +44,10 @@ final class Picker: NSPopUpButton {
 }
 
 final class SettingsAction: Button {
+    // Keep labels in sync when a plugin button changes between Send and Stop.
+    override var title: String {
+        didSet { if !title.isEmpty && accessibilityLabel() == oldValue { setAccessibilityLabel(title) } }
+    }
     var primary = false
     override var acceptsFirstResponder: Bool { isEnabled }
     override func draw(_ dirtyRect: NSRect) {
@@ -65,9 +69,37 @@ final class PreferenceSwitch: NSSwitch {
     required init?(coder: NSCoder) { fatalError() }
     override var acceptsFirstResponder: Bool { isEnabled }
 
-    // The regular switch grew from 38 to 54 points with Liquid Glass.
+    // Keep the same target on both sides of the Liquid Glass transition. Size
+    // the native view and its focus ring to the current system's switch.
+    private var targetFrame = NSRect.zero
     func position(right: CGFloat, y: CGFloat) {
-        place(right - 56, y, 56, 27)
+        targetFrame = NSRect(x: right - 56, y: y, width: 56, height: 27)
+        let size = fittingSize
+        place(right - size.width, targetFrame.midY - size.height / 2, size.width, size.height)
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        if let hit = super.hitTest(point) { return hit }
+        return !isHiddenOrHasHiddenAncestor && isEnabled && targetFrame.contains(point) ? self : nil
+    }
+
+    // NSSwitch ignores presses outside its own bounds even when hitTest found it.
+    // Leave native tracking and dragging intact for presses on the switch itself.
+    private var pressedPadding = false
+    override func mouseDown(with event: NSEvent) {
+        pressedPadding = !bounds.contains(convert(event.locationInWindow, from: nil)) && inTarget(event)
+        if !pressedPadding { super.mouseDown(with: event) }
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        guard pressedPadding else { super.mouseUp(with: event); return }
+        pressedPadding = false
+        if inTarget(event) { performClick(nil) }
+    }
+
+    private func inTarget(_ event: NSEvent) -> Bool {
+        guard isEnabled, !isHiddenOrHasHiddenAncestor, let superview else { return false }
+        return targetFrame.contains(superview.convert(event.locationInWindow, from: nil))
     }
 
     var changed: ((Bool) -> Bool)?
@@ -91,11 +123,13 @@ final class SettingsForm: Canvas {
     func title(_ text: String, small: Bool = false) {
         add(Style.label(text, size: small ? 13 : 15, weight: .semibold), height: 22, advance: small ? 24 : 27)
     }
-    func paragraph(_ text: String, color: NSColor = Style.muted) {
+    func paragraph(_ text: String, color: NSColor = Style.muted, besideButtonOfWidth buttonWidth: CGFloat = 0) {
         let label = Style.paragraph(text, size: 12, color: color)
-        let size = label.cell?.cellSize(forBounds: NSRect(x: 0, y: 0, width: width - 8, height: 10000))
+        let textWidth = width - buttonWidth - 8
+        let size = label.cell?.cellSize(forBounds: NSRect(x: 0, y: 0, width: textWidth, height: 10000))
         let height = max(20, ceil(size?.height ?? 0) + 3)
-        add(label, width: width - 8, height: height, advance: height + 8)
+        if buttonWidth > 0 { y += max(0, floor((31 - height) / 2)) }
+        add(label, width: textWidth, height: height, advance: height + 8)
     }
     @discardableResult
     func button(_ text: String, icon: String? = nil, x: CGFloat = 0, width: CGFloat = 136, advance: CGFloat = 37,
@@ -114,8 +148,9 @@ final class SettingsForm: Canvas {
         y += 7
         add(Line(), height: 1, advance: 16)
     }
-    func toggle(_ title: String, detail: String, value: Bool, action: @escaping (Bool) -> Bool) {
+    func toggle(_ title: String, detail: String, value: Bool, id: String? = nil, action: @escaping (Bool) -> Bool) {
         let control = PreferenceSwitch()
+        if let id { control.identifier = .init(id) }
         control.state = value ? .on : .off
         control.changed = action
         control.setAccessibilityLabel(title)
@@ -128,10 +163,15 @@ final class SettingsForm: Canvas {
         install(label, detail, control)
         let textWidth = width - (link == nil ? 70 : 198)
         label.place(0, y + 5, textWidth, 19)
-        detail.place(0, y + 23, textWidth, 19)
+        detail.usesSingleLineMode = false
+        detail.lineBreakMode = .byWordWrapping
+        detail.maximumNumberOfLines = 0
+        let measured = detail.cell?.cellSize(forBounds: NSRect(x: 0, y: 0, width: textWidth, height: 1000))
+        let detailHeight = max(19, ceil(measured?.height ?? 0) + 2)
+        detail.place(0, y + 23, textWidth, detailHeight)
         link?.place(width - 184, y + 8, 118, 31)
         control.position(right: width, y: y + 10)
-        y += 50
+        y += 31 + detailHeight
     }
     func label(_ text: String, x: CGFloat = 0, width: CGFloat, detail: Bool = false) {
         let label = Style.label(text, size: 13, weight: detail ? .regular : .medium, color: detail ? .secondaryLabelColor : .labelColor, truncate: .byTruncatingMiddle)

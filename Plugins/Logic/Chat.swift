@@ -1,4 +1,7 @@
 import Foundation
+#if SWIFT_PACKAGE
+import PimTapLocalization
+#endif
 
 struct ChatRequest {
     struct Message: Codable, Equatable {
@@ -18,6 +21,15 @@ struct ChatRequest {
         case settings = "请填写模型名称和 API 密钥。"
         case message = "请填写问题。含上轮问答最多 4,000 个字符。"
         case response = "服务未返回有效的文字回答。"
+
+        var displayName: String {
+            switch self {
+            case .endpoint: L.text("chat.enterAFullHttpsEndpoint")
+            case .settings: L.text("chat.enterAModelAndApi")
+            case .message: L.text("chat.enterAQuestionLimit4")
+            case .response: L.text("chat.theServiceDidnTReturn")
+            }
+        }
     }
     let request: URLRequest
     let review: String
@@ -44,8 +56,8 @@ struct ChatRequest {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONEncoder().encode(Body(model: model, messages: messages))
         self.request = request
-        review = "\(url.absoluteString)\n模型 · \(model)    共 \(count) 字符\n\n" + messages.map {
-            ($0.role == "user" ? "提问" : "回答") + "\n" + $0.content
+        review = L.text("chat.nmodelCharactersNN", url.absoluteString, model, count) + messages.map {
+            ($0.role == "user" ? L.text("chat.question") : L.text("mainPanel.answer")) + "\n" + $0.content
         }.joined(separator: "\n\n")
     }
 

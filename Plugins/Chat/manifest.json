@@ -12,6 +12,6 @@
   ],
   "detail": "核对后发送到自选服务，密钥和问答仅限本次窗口。",
   "author": "PimTap",
-  "version": 1,
+  "version": 2,
   "network": true
 }

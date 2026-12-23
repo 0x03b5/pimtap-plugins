@@ -30,4 +30,33 @@ class KeyPanel: NSPanel {
         hasShadow = true
         if floating { isOpaque = false; backgroundColor = .clear }
     }
+
+    func installMaterial(behind view: NSView) {
+        let glass = NSVisualEffectView(frame: NSRect(origin: .zero, size: frame.size))
+        glass.blendingMode = .behindWindow
+        glass.material = .popover
+        glass.state = .active
+        glass.maskImage = Self.roundedMask()
+        glass.wantsLayer = true
+        glass.layer?.cornerRadius = Style.panelRadius
+        glass.layer?.masksToBounds = true
+        contentView = glass
+        view.frame = glass.bounds
+        view.autoresizingMask = [.width, .height]
+        glass.addSubview(view)
+    }
+
+    private static func roundedMask() -> NSImage {
+        // Only the rounded corners should cut through the effect.
+        let radius = Style.panelRadius
+        let side = 2 * radius + 1
+        let mask = NSImage(size: NSSize(width: side, height: side), flipped: false) { rect in
+            NSColor.black.setFill()
+            NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius).fill()
+            return true
+        }
+        mask.capInsets = NSEdgeInsets(top: radius, left: radius, bottom: radius, right: radius)
+        mask.resizingMode = .stretch
+        return mask
+    }
 }

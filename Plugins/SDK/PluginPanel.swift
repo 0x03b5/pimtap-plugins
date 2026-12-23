@@ -46,7 +46,7 @@ class PluginPanel: KeyPanel, NSWindowDelegate {
         makeFirstResponder(nil)
         let cover = Canvas(frame: surface.bounds)
         cover.fill = .windowBackgroundColor
-        let resume = SettingsAction("继续查看") { [weak self] in
+        let resume = SettingsAction(L.text("pluginPanel.resume")) { [weak self] in
             guard let self else { return }
             contentView = surface
             makeFirstResponder(initialFirstResponder)
@@ -130,6 +130,6 @@ class PluginPanel: KeyPanel, NSWindowDelegate {
         let item = NSPasteboardItem()
         guard item.setString("1", forType: .init("org.pimtap.selfWrite")), item.setString(text, forType: .string) else { return }
         NSPasteboard.general.clearContents()
-        status.stringValue = NSPasteboard.general.writeObjects([item]) ? "已复制" : "未能复制，请重试。"
+        status.stringValue = NSPasteboard.general.writeObjects([item]) ? L.text("pluginPanel.copied") : L.text("pluginPanel.copyFailedTryAgain")
     }
 }
